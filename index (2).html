@@ -1,0 +1,3072 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  />
+  <title>개인용 POG 자동 진열 프로그램 (v2.2)</title>
+
+  <style>
+    :root {
+      --blue: #2563eb;
+      --blue-dark: #1d4ed8;
+      --green: #16a34a;
+      --red: #dc2626;
+      --orange: #ea580c;
+      --gray-50: #f8fafc;
+      --gray-100: #f1f5f9;
+      --gray-200: #e2e8f0;
+      --gray-300: #cbd5e1;
+      --gray-500: #64748b;
+      --gray-700: #334155;
+      --gray-900: #0f172a;
+      --white: #ffffff;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--gray-100);
+      color: var(--gray-900);
+      font-family: Arial, "Malgun Gothic", "맑은 고딕", sans-serif;
+    }
+
+    header {
+      color: white;
+      padding: 18px 24px;
+      background: linear-gradient(135deg, #0f172a, #1e3a8a);
+      box-shadow: var(--shadow);
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 22px;
+    }
+
+    header p {
+      margin: 7px 0 0;
+      color: #dbeafe;
+      font-size: 13px;
+    }
+
+    .app {
+      max-width: 1700px;
+      margin: 0 auto;
+      padding: 18px;
+    }
+
+    .notice {
+      margin-bottom: 16px;
+      padding: 12px 15px;
+      border: 1px solid #bfdbfe;
+      border-radius: 8px;
+      color: #1e3a8a;
+      background: #eff6ff;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .tab-button {
+      border: 1px solid var(--gray-300);
+      border-radius: 8px;
+      padding: 10px 15px;
+      cursor: pointer;
+      color: var(--gray-700);
+      background: white;
+      font-weight: bold;
+    }
+
+    .tab-button.active {
+      border-color: var(--blue);
+      color: white;
+      background: var(--blue);
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      padding: 18px;
+      border: 1px solid var(--gray-200);
+      border-radius: 12px;
+      background: var(--white);
+      box-shadow: var(--shadow);
+    }
+
+    .card h2,
+    .card h3 {
+      margin: 0 0 15px;
+    }
+
+    .card h2 {
+      font-size: 18px;
+    }
+
+    .card h3 {
+      font-size: 15px;
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+
+    .field label {
+      display: block;
+      margin-bottom: 5px;
+      color: var(--gray-700);
+      font-size: 13px;
+      font-weight: bold;
+    }
+
+    input,
+    select,
+    textarea,
+    button {
+      font: inherit;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid var(--gray-300);
+      border-radius: 7px;
+      color: var(--gray-900);
+      background: white;
+    }
+
+    textarea {
+      min-height: 72px;
+      resize: vertical;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      outline: 2px solid #bfdbfe;
+      border-color: var(--blue);
+    }
+    
+    input[type="file"] {
+        padding: 6px;
+    }
+
+    .row {
+      display: flex;
+      gap: 10px;
+      align-items: end;
+    }
+
+    .row > * {
+      flex: 1;
+    }
+
+    .button-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 7px;
+      padding: 10px 13px;
+      cursor: pointer;
+      color: white;
+      background: var(--blue);
+      font-weight: bold;
+      font-size: 13px;
+    }
+
+    button:hover {
+      background: var(--blue-dark);
+    }
+
+    button.gray {
+      background: var(--gray-500);
+    }
+
+    button.green {
+      background: var(--green);
+    }
+
+    button.red {
+      background: var(--red);
+    }
+
+    button.orange {
+      background: var(--orange);
+    }
+
+    button.small {
+      padding: 6px 8px;
+      font-size: 11px;
+    }
+
+    .help {
+      margin-top: 7px;
+      color: var(--gray-500);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .status {
+      display: none;
+      margin-top: 12px;
+      padding: 10px;
+      border-radius: 7px;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .status.show {
+      display: block;
+    }
+
+    .status.success {
+      color: #166534;
+      background: #dcfce7;
+      border: 1px solid #86efac;
+    }
+
+    .status.error {
+      color: #991b1b;
+      background: #fee2e2;
+      border: 1px solid #fca5a5;
+    }
+
+    .status.info {
+      color: #1e3a8a;
+      background: #dbeafe;
+      border: 1px solid #93c5fd;
+    }
+
+    .product-result {
+      min-height: 180px;
+      padding: 14px;
+      border: 1px dashed var(--gray-300);
+      border-radius: 8px;
+      background: var(--gray-50);
+    }
+
+    .product-preview {
+      display: grid;
+      grid-template-columns: 115px 1fr;
+      gap: 14px;
+    }
+
+    .product-preview img {
+      width: 115px;
+      height: 115px;
+      object-fit: contain;
+      border: 1px solid var(--gray-200);
+      border-radius: 8px;
+      background: white;
+    }
+
+    .no-image {
+      display: flex;
+      width: 115px;
+      height: 115px;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--gray-200);
+      border-radius: 8px;
+      color: var(--gray-500);
+      background: white;
+      font-size: 12px;
+      text-align: center;
+    }
+
+    .product-info-name {
+      margin: 0 0 8px;
+      font-size: 17px;
+    }
+
+    .product-info-line {
+      margin: 5px 0;
+      color: var(--gray-700);
+      font-size: 13px;
+    }
+    
+    .product-info-line strong.kpi {
+      color: #059669;
+    }
+
+    .master-table-wrap {
+      overflow-x: auto;
+      max-height: 540px;
+      border: 1px solid var(--gray-200);
+      border-radius: 8px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 1000px;
+      background: white;
+    }
+
+    th,
+    td {
+      padding: 9px;
+      border-bottom: 1px solid var(--gray-200);
+      text-align: left;
+      font-size: 12px;
+      vertical-align: middle;
+    }
+
+    th {
+      position: sticky;
+      top: 0;
+      color: #1e3a8a;
+      background: #eff6ff;
+      z-index: 1;
+    }
+
+    td img {
+      width: 42px;
+      height: 42px;
+      object-fit: contain;
+      border: 1px solid var(--gray-200);
+      border-radius: 4px;
+    }
+
+    .empty-row {
+      padding: 25px;
+      color: var(--gray-500);
+      text-align: center;
+    }
+
+    .pog-layout {
+      display: grid;
+      grid-template-columns: 390px minmax(600px, 1fr);
+      gap: 16px;
+    }
+
+    .pog-sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .pog-stage-card {
+      min-width: 0;
+      overflow: auto;
+    }
+
+    .pog-header-info {
+      display: flex;
+      justify-content: space-between;
+      gap: 15px;
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--gray-200);
+    }
+
+    .pog-header-info h2 {
+      margin: 0 0 5px;
+      font-size: 20px;
+    }
+
+    .pog-header-info p {
+      margin: 0;
+      color: var(--gray-500);
+      font-size: 13px;
+    }
+
+    .shelf-area {
+      min-width: 600px;
+      padding: 16px;
+      border: 2px solid #64748b;
+      border-radius: 8px;
+      background: #e2e8f0;
+    }
+
+    .shelf-row {
+      position: relative;
+      display: flex;
+      min-height: 142px;
+      margin-bottom: 12px;
+      padding: 10px 10px 26px;
+      gap: 5px;
+      align-items: end;
+      overflow: hidden;
+      border: 1px solid #94a3b8;
+      border-radius: 5px;
+      background:
+        repeating-linear-gradient(
+          90deg,
+          rgba(100, 116, 139, 0.08) 0,
+          rgba(100, 116, 139, 0.08) 1px,
+          transparent 1px,
+          transparent 10%
+        ),
+        white;
+    }
+    
+    .shelf-row.drag-over {
+      outline: 2px dashed var(--blue);
+      background-color: #eff6ff;
+    }
+
+    .shelf-row.over-width {
+      border: 2px solid var(--red);
+      background: #fff1f2;
+    }
+
+    .shelf-label {
+      position: absolute;
+      bottom: 5px;
+      left: 9px;
+      color: var(--gray-700);
+      font-size: 11px;
+      font-weight: bold;
+    }
+
+    .shelf-spec {
+      position: absolute;
+      right: 9px;
+      bottom: 5px;
+      color: var(--gray-500);
+      font-size: 11px;
+    }
+
+    .shelf-item {
+      position: relative;
+      display: flex;
+      min-width: 26px;
+      height: 105px;
+      padding: 4px;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      border: 1px solid #1d4ed8;
+      border-radius: 4px 4px 2px 2px;
+      background: #dbeafe;
+      cursor: pointer;
+    }
+
+    .shelf-item:hover {
+      border-color: var(--red);
+      background: #fee2e2;
+    }
+    
+    .shelf-item.high-profit {
+      border: 2px solid var(--green);
+    }
+    
+    .shelf-item.low-sales {
+      background: #f1f5f9;
+      border-color: var(--gray-500);
+    }
+    
+    .shelf-item.dragging {
+      opacity: 0.5;
+    }
+
+    .shelf-item img {
+      width: 100%;
+      height: 72px;
+      object-fit: contain;
+      pointer-events: none;
+    }
+
+    .shelf-item-name {
+      position: absolute;
+      right: 2px;
+      bottom: 2px;
+      left: 2px;
+      overflow: hidden;
+      color: #0f172a;
+      font-size: 9px;
+      font-weight: bold;
+      line-height: 1.1;
+      text-align: center;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      pointer-events: none;
+    }
+
+    .shelf-item-noimg {
+      color: #1e3a8a;
+      font-size: 10px;
+      font-weight: bold;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 12px;
+      color: var(--gray-500);
+      font-size: 12px;
+    }
+
+    .legend span::before {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      margin-right: 4px;
+      content: "";
+      border-radius: 2px;
+      background: #dbeafe;
+      border: 1px solid #1d4ed8;
+    }
+
+    .warning-box {
+      display: none;
+      margin-top: 12px;
+      padding: 10px;
+      border: 1px solid #fdba74;
+      border-radius: 7px;
+      color: #9a3412;
+      background: #ffedd5;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .warning-box.show {
+      display: block;
+    }
+
+    .project-list {
+      max-height: 290px;
+      overflow-y: auto;
+    }
+
+    .project-item {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 0;
+      border-bottom: 1px solid var(--gray-200);
+    }
+
+    .project-item strong {
+      display: block;
+      font-size: 13px;
+    }
+
+    .project-item span {
+      color: var(--gray-500);
+      font-size: 11px;
+    }
+
+    @media (max-width: 1050px) {
+      .pog-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media print {
+      header,
+      .notice,
+      .tabs,
+      .pog-sidebar,
+      #tabMaster,
+      #tabBackup {
+        display: none !important;
+      }
+
+      body,
+      .app {
+        padding: 0;
+        background: white;
+      }
+
+      .tab-content,
+      .tab-content.active {
+        display: block !important;
+      }
+
+      .pog-stage-card {
+        border: 0;
+        box-shadow: none;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <h1>개인용 POG 자동 진열 프로그램 (v2.2)</h1>
+    <p>
+      판매코드 13자리 기반 상품마스터 · 상품사진 · POG 작업 저장
+      · IndexedDB 개인 PC 저장형
+    </p>
+  </header>
+
+  <main class="app">
+    <div class="notice">
+      <strong>저장 안내:</strong>
+      상품마스터, 상품사진, 저장 POG는 현재 PC의 현재 Chrome 또는 Edge 브라우저에 저장됩니다.
+      중요한 작업 후에는 반드시 <strong>[전체 데이터 백업]</strong> 파일을 별도 폴더·OneDrive·사내 공유폴더에 보관하세요.
+    </div>
+
+    <div class="tabs">
+      <button class="tab-button active" data-tab="tabPog">POG 작업</button>
+      <button class="tab-button" data-tab="tabMaster">상품마스터 관리</button>
+      <button class="tab-button" data-tab="tabBackup">백업 · 복원</button>
+    </div>
+
+    <!-- =====================================================
+         POG 작업 탭
+    ====================================================== -->
+    <section id="tabPog" class="tab-content active">
+      <div class="pog-layout">
+        <aside class="pog-sidebar">
+          <div class="card">
+            <h2>POG 기본 설정</h2>
+
+            <div class="field">
+              <label for="pogTitle">POG 제목</label>
+              <input id="pogTitle" value="신규 POG 작업" />
+            </div>
+
+            <div class="field">
+              <label for="storeName">매장명 / 작업 구분</label>
+              <input id="storeName" placeholder="예: 강남점 음료 매대" />
+            </div>
+
+            <div class="row">
+              <div class="field">
+                <label for="shelfCount">선반 단수</label>
+                <select id="shelfCount">
+                  <option value="4">4단</option>
+                  <option value="5" selected>5단</option>
+                  <option value="6">6단</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="shelfWidth">선반 폭(mm)</label>
+                <input id="shelfWidth" type="number" value="900" min="100" />
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="field">
+                <label for="shelfDepth">선반 깊이(mm)</label>
+                <input id="shelfDepth" type="number" value="400" min="100" />
+              </div>
+
+              <div class="field">
+                <label for="productGap">상품 간격(mm)</label>
+                <input id="productGap" type="number" value="3" min="0" />
+              </div>
+            </div>
+
+            <div class="button-row">
+              <button id="applyShelfButton">선반 설정 적용</button>
+              <button id="newPogButton" class="gray">새 POG</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>판매코드 상품 조회 · 배치</h2>
+
+            <div class="field">
+              <label for="pogSalesCode">판매코드 13자리</label>
+              <input
+                id="pogSalesCode"
+                inputmode="numeric"
+                maxlength="13"
+                placeholder="예: 8801234567890"
+              />
+            </div>
+
+            <div class="button-row">
+              <button id="findProductButton">상품 조회</button>
+            </div>
+
+            <div id="pogProductResult" class="product-result" style="margin-top: 12px;">
+              판매코드 13자리를 입력한 후 [상품 조회]를 누르세요.
+            </div>
+
+            <hr style="border:0; border-top:1px solid #e2e8f0; margin:16px 0;" />
+
+            <div class="row">
+              <div class="field">
+                <label for="targetShelf">배치 선반</label>
+                <select id="targetShelf"></select>
+              </div>
+
+              <div class="field">
+                <label for="facingCount">페이싱</label>
+                <input id="facingCount" type="number" min="1" value="1" />
+              </div>
+            </div>
+
+            <div class="button-row">
+              <button id="applyRecommendedFacingButton" class="gray">
+                권장 페이싱 적용
+              </button>
+              <button id="addProductToShelfButton" class="green">
+                선택 선반에 배치
+              </button>
+            </div>
+
+            <p class="help">
+              선반 안의 상품을 클릭하면 해당 상품 전체 페이싱을 삭제합니다.<br>
+              상품을 드래그하여 다른 선반으로 이동할 수 있습니다.
+            </p>
+
+            <div id="pogStatus" class="status"></div>
+          </div>
+
+          <div class="card">
+            <h2>POG 저장 · 출력</h2>
+
+            <div class="button-row">
+              <button id="savePogButton" class="green">현재 POG 저장</button>
+              <button id="loadProjectsButton" class="gray">저장 POG 새로고침</button>
+            </div>
+            <div class="button-row" style="margin-top: 8px;">
+              <button id="printButton" class="orange">인쇄 / PDF 저장</button>
+              <button id="exportCsvButton" class="gray">CSV 리포트 다운로드</button>
+            </div>
+
+            <div id="projectList" class="project-list" style="margin-top: 13px;">
+              저장된 POG를 불러오는 중입니다.
+            </div>
+          </div>
+        </aside>
+
+        <section class="card pog-stage-card">
+          <div class="pog-header-info">
+            <div>
+              <h2 id="displayPogTitle">신규 POG 작업</h2>
+              <p id="displayStoreName">매장명 / 작업 구분 미입력</p>
+            </div>
+            <div style="text-align:right;">
+              <div id="displayFixtureInfo" style="font-size:12px; color:#64748b;">5단 / 폭 900mm / 깊이 400mm</div>
+              <div id="displayPogKpi" style="margin-top:5px; font-weight:bold; color:#0f172a; font-size: 14px;"></div>
+              <div style="margin-top:5px; font-size:12px; color:#64748b;">상품을 클릭하면 삭제, 드래그하면 이동합니다.</div>
+            </div>
+          </div>
+
+          <div id="shelfArea" class="shelf-area"></div>
+
+          <div class="legend">
+            <span>상품 진열 영역</span>
+            <span style="color:#dc2626;">빨간 테두리: 선반 폭 초과</span>
+          </div>
+
+          <div id="shelfWarningBox" class="warning-box"></div>
+        </section>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         상품마스터 관리 탭
+    ====================================================== -->
+    <section id="tabMaster" class="tab-content">
+      <div class="grid">
+        <section class="card">
+          <h2>상품 개별 등록 · 수정</h2>
+
+          <div class="field">
+            <label for="masterSalesCode">판매코드 <span style="color:#dc2626;">*</span></label>
+            <input
+              id="masterSalesCode"
+              inputmode="numeric"
+              maxlength="13"
+              placeholder="숫자 13자리"
+            />
+          </div>
+
+          <div class="field">
+            <label for="masterProductName">상품명 <span style="color:#dc2626;">*</span></label>
+            <input id="masterProductName" placeholder="예: 탄산음료 500ml" />
+          </div>
+
+          <div class="row">
+            <div class="field">
+              <label for="masterWidth">가로(mm) <span style="color:#dc2626;">*</span></label>
+              <input id="masterWidth" type="number" min="0.1" step="0.1" />
+            </div>
+
+            <div class="field">
+              <label for="masterDepth">깊이(mm) <span style="color:#dc2626;">*</span></label>
+              <input id="masterDepth" type="number" min="0.1" step="0.1" />
+            </div>
+
+            <div class="field">
+              <label for="masterHeight">높이(mm) <span style="color:#dc2626;">*</span></label>
+              <input id="masterHeight" type="number" min="0.1" step="0.1" />
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="field">
+              <label for="masterVolume">체적(L)</label>
+              <input id="masterVolume" type="number" step="0.001" placeholder="미입력 시 자동 계산" />
+            </div>
+
+            <div class="field">
+              <label for="masterFacing">권장 페이싱</label>
+              <input id="masterFacing" type="number" min="1" value="1" />
+            </div>
+          </div>
+          
+          <hr style="border:0; border-top:1px solid #e2e8f0; margin: 8px 0 16px;" />
+          
+          <div class="row">
+            <div class="field">
+              <label for="masterSalesVolume">판매량</label>
+              <input id="masterSalesVolume" type="number" value="0" min="0" />
+            </div>
+            <div class="field">
+              <label for="masterSalesRevenue">매출액</label>
+              <input id="masterSalesRevenue" type="number" value="0" min="0" />
+            </div>
+            <div class="field">
+              <label for="masterProfitMargin">이익률(%)</label>
+              <input id="masterProfitMargin" type="number" value="0" step="0.1" />
+            </div>
+          </div>
+
+          <hr style="border:0; border-top:1px solid #e2e8f0; margin: 8px 0 16px;" />
+
+          <div class="field">
+            <label for="masterCategory">카테고리</label>
+            <input id="masterCategory" placeholder="예: 음료, 과자, 라면" />
+          </div>
+
+          <div class="field">
+            <label for="masterNote">비고</label>
+            <textarea id="masterNote" placeholder="상품 특이사항을 입력하세요."></textarea>
+          </div>
+
+          <div class="button-row">
+            <button id="saveProductButton" class="green">상품 저장 / 수정</button>
+            <button id="clearProductFormButton" class="gray">입력 초기화</button>
+          </div>
+
+          <div id="masterStatus" class="status"></div>
+        </section>
+
+        <section class="card">
+          <h2>상품 사진 개별 연결</h2>
+
+          <div class="field">
+            <label for="imageSalesCode">판매코드 13자리</label>
+            <input
+              id="imageSalesCode"
+              inputmode="numeric"
+              maxlength="13"
+              placeholder="사진을 연결할 판매코드"
+            />
+          </div>
+
+          <div class="button-row">
+            <button id="findImageProductButton">상품 확인</button>
+          </div>
+
+          <div id="imageProductResult" class="product-result" style="margin-top: 12px;">
+            판매코드 입력 후 상품을 확인하세요.
+          </div>
+
+          <div class="field" style="margin-top: 15px;">
+            <label for="productImageFile">상품 사진 파일</label>
+            <input
+              id="productImageFile"
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+            />
+          </div>
+
+          <div class="button-row">
+            <button id="saveImageButton" class="green">사진 저장 / 교체</button>
+            <button id="deleteImageButton" class="red">사진 삭제</button>
+          </div>
+
+          <p class="help">
+            JPG, PNG, WebP를 권장합니다. 사진 용량이 지나치게 크면 브라우저 저장공간을 많이 사용합니다.
+          </p>
+
+          <div id="imageStatus" class="status"></div>
+        </section>
+
+        <section class="card">
+          <h2>일괄 업로드</h2>
+
+          <h3 style="font-size: 15px; margin-bottom: 10px;">상품마스터 CSV 업로드</h3>
+          <p class="help" style="margin-top: 0; margin-bottom: 10px;">
+            Excel에서 작성 후 <strong>CSV UTF-8(쉼표로 분리)</strong> 형식으로 저장하여 업로드하세요.
+            같은 판매코드가 있으면 상품 정보는 갱신되며 기존 사진은 유지됩니다.
+          </p>
+          <div class="field">
+            <label for="csvFile">상품마스터 CSV 파일</label>
+            <input id="csvFile" type="file" accept=".csv,text/csv" />
+          </div>
+          <div class="button-row">
+            <button id="downloadCsvSampleButton" class="gray">양식 다운로드</button>
+            <button id="uploadCsvButton" class="green">업로드 실행</button>
+          </div>
+          <div class="help">
+            필수: 판매코드, 상품명, 가로(mm), 깊이(mm), 높이(mm)
+          </div>
+          <div id="csvStatus" class="status"></div>
+
+          <hr style="border:0; border-top:1px solid #e2e8f0; margin: 20px 0 16px;" />
+
+          <h3 style="font-size: 15px; margin-bottom: 10px;">상품 사진 파일 일괄 등록</h3>
+          <p class="help" style="margin-top: 0; margin-bottom: 10px;">
+            판매코드를 파일명으로 가진 이미지 파일(예: 8801234567890.jpg)들을 선택하여 사진을 일괄 등록합니다.
+          </p>
+          <div class="field">
+            <label for="imageFiles">상품 사진 파일들 선택</label>
+            <input id="imageFiles" type="file" accept="image/*" multiple />
+          </div>
+          <div class="button-row">
+            <button id="uploadImageFilesButton" class="green">파일로 일괄 등록</button>
+          </div>
+          <div class="help">
+            파일 이름에서 확장자를 제외한 부분이 13자리 판매코드와 일치해야 합니다.
+          </div>
+          <div id="imageFilesStatus" class="status"></div>
+        </section>
+        
+      </div>
+
+      <section class="card" style="margin-top: 16px;">
+        <div class="row" style="align-items:center;">
+          <div>
+            <h2 style="margin-bottom:4px;">저장된 상품마스터</h2>
+            <p class="help" style="margin:0;">
+              판매코드를 클릭하면 위 상품 등록 입력란에 불러옵니다.
+            </p>
+          </div>
+
+          <div style="max-width: 280px;">
+            <label for="masterSearch" style="display:block; margin-bottom:5px; font-size:13px; font-weight:bold;">
+              상품 검색
+            </label>
+            <input id="masterSearch" placeholder="판매코드 또는 상품명 검색" />
+          </div>
+        </div>
+
+        <div class="master-table-wrap" style="margin-top: 14px;">
+          <table>
+            <thead>
+              <tr>
+                <th>사진</th>
+                <th>판매코드</th>
+                <th>상품명</th>
+                <th>가로</th>
+                <th>깊이</th>
+                <th>높이</th>
+                <th>매출액</th>
+                <th>이익률</th>
+                <th>카테고리</th>
+                <th>관리</th>
+              </tr>
+            </thead>
+            <tbody id="masterTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+
+    <!-- =====================================================
+         백업 · 복원 탭
+    ====================================================== -->
+    <section id="tabBackup" class="tab-content">
+      <div class="grid">
+        <section class="card">
+          <h2>전체 데이터 백업</h2>
+
+          <p class="help">
+            상품마스터, 상품사진, 저장한 POG 작업을 하나의 JSON 파일로 다운로드합니다.
+            브라우저 데이터 삭제, PC 교체 전에 반드시 백업하세요.
+          </p>
+
+          <div class="button-row">
+            <button id="backupButton" class="green">전체 데이터 백업 다운로드</button>
+          </div>
+
+          <div id="backupStatus" class="status"></div>
+        </section>
+
+        <section class="card">
+          <h2>전체 데이터 복원</h2>
+
+          <p class="help">
+            기존에 백업한 JSON 파일을 선택하면 상품마스터·사진·POG를 복원합니다.
+            동일 판매코드와 동일 POG 이름은 백업 내용로 덮어쓸 수 있습니다.
+          </p>
+
+          <div class="field">
+            <label for="restoreFile">백업 JSON 파일 선택</label>
+            <input id="restoreFile" type="file" accept=".json,application/json" />
+          </div>
+
+          <div class="button-row">
+            <button id="restoreButton" class="orange">전체 데이터 복원</button>
+          </div>
+
+          <div id="restoreStatus" class="status"></div>
+        </section>
+
+        <section class="card">
+          <h2>저장공간 안내</h2>
+
+          <p class="help">
+            사진이 많을수록 브라우저 저장공간을 사용합니다. 상품사진은 가능하면
+            JPG 또는 WebP, 가로·세로 1200px 이하, 파일당 약 1MB 이하를 권장합니다.
+          </p>
+
+          <div class="button-row">
+            <button id="storageInfoButton" class="gray">현재 저장공간 확인</button>
+          </div>
+
+          <div id="storageInfo" class="status"></div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    "use strict";
+
+    /* =========================================================
+       1. IndexedDB 설정
+    ========================================================= */
+
+    const DB_NAME = "pogLocalDB";
+    const DB_VERSION = 1;
+
+    const STORE_PRODUCTS = "products";
+    const STORE_IMAGES = "productImages";
+    const STORE_POGS = "pogProjects";
+
+    let db = null;
+
+    let currentProduct = null;
+    let currentPog = createEmptyPog();
+
+    function createEmptyPog() {
+      return {
+        id: null,
+        title: "신규 POG 작업",
+        storeName: "",
+        shelfCount: 5,
+        shelfWidth: 900,
+        shelfDepth: 400,
+        productGap: 3,
+        shelves: [[], [], [], [], []],
+        updatedAt: null
+      };
+    }
+
+    function openDatabase() {
+      return new Promise((resolve, reject) => {
+        const request = indexedDB.open(DB_NAME, DB_VERSION);
+
+        request.onupgradeneeded = function(event) {
+          const database = event.target.result;
+
+          if (!database.objectStoreNames.contains(STORE_PRODUCTS)) {
+            database.createObjectStore(STORE_PRODUCTS, {
+              keyPath: "salesCode"
+            });
+          }
+
+          if (!database.objectStoreNames.contains(STORE_IMAGES)) {
+            database.createObjectStore(STORE_IMAGES, {
+              keyPath: "salesCode"
+            });
+          }
+
+          if (!database.objectStoreNames.contains(STORE_POGS)) {
+            database.createObjectStore(STORE_POGS, {
+              keyPath: "id"
+            });
+          }
+        };
+
+        request.onsuccess = function(event) {
+          db = event.target.result;
+          resolve(db);
+        };
+
+        request.onerror = function() {
+          reject(request.error);
+        };
+      });
+    }
+
+    function getStore(storeName, mode = "readonly") {
+      const transaction = db.transaction(storeName, mode);
+      return transaction.objectStore(storeName);
+    }
+
+    function requestToPromise(request) {
+      return new Promise((resolve, reject) => {
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+    }
+
+    async function dbGet(storeName, key) {
+      return requestToPromise(getStore(storeName).get(key));
+    }
+
+    async function dbGetAll(storeName) {
+      return requestToPromise(getStore(storeName).getAll());
+    }
+
+    async function dbPut(storeName, data) {
+      return requestToPromise(getStore(storeName, "readwrite").put(data));
+    }
+
+    async function dbDelete(storeName, key) {
+      return requestToPromise(getStore(storeName, "readwrite").delete(key));
+    }
+
+    async function dbClear(storeName) {
+      return requestToPromise(getStore(storeName, "readwrite").clear());
+    }
+
+    /* =========================================================
+       2. 공통 유틸리티
+    ========================================================= */
+
+    function $(id) {
+      return document.getElementById(id);
+    }
+
+    function escapeHtml(text) {
+      return String(text ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function isValidSalesCode(salesCode) {
+      return /^\d{13}$/.test(String(salesCode).trim());
+    }
+
+    function toNumber(value, defaultValue = 0) {
+      const result = Number(String(value ?? "").replace(/,/g, "").trim());
+      return Number.isFinite(result) ? result : defaultValue;
+    }
+
+    function formatNumber(value, digits = 0) {
+      return Number(value || 0).toLocaleString("ko-KR", {
+        maximumFractionDigits: digits,
+        minimumFractionDigits: digits
+      });
+    }
+
+    function calculateVolumeLiter(width, depth, height) {
+      return (toNumber(width) * toNumber(depth) * toNumber(height)) / 1000000;
+    }
+
+    function nowText() {
+      return new Date().toLocaleString("ko-KR");
+    }
+
+    function makeId() {
+      return "pog_" + Date.now() + "_" + Math.random().toString(16).slice(2);
+    }
+
+    function showStatus(elementId, message, type = "info") {
+      const element = $(elementId);
+      element.innerHTML = message; // Use innerHTML to render <br> tags
+      element.className = "status show " + type;
+    }
+
+    function clearStatus(elementId) {
+      const element = $(elementId);
+      element.textContent = "";
+      element.className = "status";
+    }
+
+    function debounce(callback, delay = 250) {
+      let timer = null;
+
+      return function(...args) {
+        clearTimeout(timer);
+        timer = setTimeout(() => callback.apply(this, args), delay);
+      };
+    }
+
+    function getImageUrl(imageRecord) {
+      if (!imageRecord || !imageRecord.blob) {
+        return null;
+      }
+
+      return URL.createObjectURL(imageRecord.blob);
+    }
+
+    function normalizeProduct(rawProduct) {
+      const width = toNumber(rawProduct.width);
+      const depth = toNumber(rawProduct.depth);
+      const height = toNumber(rawProduct.height);
+
+      const suppliedVolume = toNumber(rawProduct.volume);
+      const calculatedVolume = calculateVolumeLiter(width, depth, height);
+
+      return {
+        salesCode: String(rawProduct.salesCode ?? "").trim(),
+        name: String(rawProduct.name ?? "").trim(),
+        width: width,
+        depth: depth,
+        height: height,
+        volume: suppliedVolume > 0 ? suppliedVolume : calculatedVolume,
+        category: String(rawProduct.category ?? "").trim(),
+        recommendedFacing: Math.max(1, Math.floor(toNumber(rawProduct.recommendedFacing, 1))),
+        note: String(rawProduct.note ?? "").trim(),
+        updatedAt: new Date().toISOString(),
+        // --- KPI 필드 추가 ---
+        salesVolume: toNumber(rawProduct.salesVolume, 0),
+        salesRevenue: toNumber(rawProduct.salesRevenue, 0),
+        profitMargin: toNumber(rawProduct.profitMargin, 0),
+      };
+    }
+
+    /* =========================================================
+       3. 탭 전환
+    ========================================================= */
+
+    function activateTab(tabId) {
+      document.querySelectorAll(".tab-button").forEach((button) => {
+        button.classList.toggle("active", button.dataset.tab === tabId);
+      });
+
+      document.querySelectorAll(".tab-content").forEach((content) => {
+        content.classList.toggle("active", content.id === tabId);
+      });
+
+      if (tabId === "tabMaster") {
+        renderMasterTable();
+      }
+
+      if (tabId === "tabPog") {
+        renderPog();
+      }
+    }
+
+    /* =========================================================
+       4. 상품마스터 저장 · 조회
+    ========================================================= */
+
+    async function saveProductFromForm() {
+      const product = normalizeProduct({
+        salesCode: $("masterSalesCode").value,
+        name: $("masterProductName").value,
+        width: $("masterWidth").value,
+        depth: $("masterDepth").value,
+        height: $("masterHeight").value,
+        volume: $("masterVolume").value,
+        category: $("masterCategory").value,
+        recommendedFacing: $("masterFacing").value,
+        note: $("masterNote").value,
+        salesVolume: $("masterSalesVolume").value,
+        salesRevenue: $("masterSalesRevenue").value,
+        profitMargin: $("masterProfitMargin").value,
+      });
+
+      if (!isValidSalesCode(product.salesCode)) {
+        showStatus("masterStatus", "판매코드는 숫자 13자리여야 합니다.", "error");
+        return;
+      }
+
+      if (!product.name) {
+        showStatus("masterStatus", "상품명을 입력하세요.", "error");
+        return;
+      }
+
+      if (product.width <= 0 || product.depth <= 0 || product.height <= 0) {
+        showStatus("masterStatus", "가로·깊이·높이는 0보다 큰 숫자로 입력하세요.", "error");
+        return;
+      }
+
+      await dbPut(STORE_PRODUCTS, product);
+
+      $("masterVolume").value = product.volume.toFixed(3);
+
+      showStatus(
+        "masterStatus",
+        "상품마스터가 저장되었습니다. 판매코드: " + product.salesCode,
+        "success"
+      );
+
+      await renderMasterTable();
+    }
+
+    function clearProductForm() {
+      $("masterSalesCode").value = "";
+      $("masterProductName").value = "";
+      $("masterWidth").value = "";
+      $("masterDepth").value = "";
+      $("masterHeight").value = "";
+      $("masterVolume").value = "";
+      $("masterCategory").value = "";
+      $("masterFacing").value = "1";
+      $("masterNote").value = "";
+      $("masterSalesVolume").value = "0";
+      $("masterSalesRevenue").value = "0";
+      $("masterProfitMargin").value = "0";
+      clearStatus("masterStatus");
+    }
+
+    async function loadProductToForm(salesCode) {
+      const product = await dbGet(STORE_PRODUCTS, salesCode);
+
+      if (!product) {
+        showStatus("masterStatus", "해당 판매코드의 상품을 찾을 수 없습니다.", "error");
+        return;
+      }
+
+      $("masterSalesCode").value = product.salesCode;
+      $("masterProductName").value = product.name;
+      $("masterWidth").value = product.width;
+      $("masterDepth").value = product.depth;
+      $("masterHeight").value = product.height;
+      $("masterVolume").value = product.volume;
+      $("masterCategory").value = product.category || "";
+      $("masterFacing").value = product.recommendedFacing || 1;
+      $("masterNote").value = product.note || "";
+      $("masterSalesVolume").value = product.salesVolume || 0;
+      $("masterSalesRevenue").value = product.salesRevenue || 0;
+      $("masterProfitMargin").value = product.profitMargin || 0;
+
+      showStatus(
+        "masterStatus",
+        "상품 정보를 불러왔습니다. 수정 후 저장하면 갱신됩니다.",
+        "info"
+      );
+
+      window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+      });
+    }
+
+    async function deleteProduct(salesCode) {
+      const product = await dbGet(STORE_PRODUCTS, salesCode);
+
+      if (!product) {
+        return;
+      }
+
+      const confirmed = confirm(
+        "[" + product.name + "] 상품을 삭제하시겠습니까?\n\n" +
+        "연결된 사진도 함께 삭제됩니다.\n" +
+        "이미 저장된 POG 안의 상품 기록은 자동 삭제되지 않습니다."
+      );
+
+      if (!confirmed) {
+        return;
+      }
+
+      await dbDelete(STORE_PRODUCTS, salesCode);
+      await dbDelete(STORE_IMAGES, salesCode);
+
+      showStatus(
+        "masterStatus",
+        "상품과 연결된 사진을 삭제했습니다.",
+        "success"
+      );
+
+      await renderMasterTable();
+    }
+
+    async function renderMasterTable() {
+      const tbody = $("masterTableBody");
+      const keyword = $("masterSearch").value.trim().toLowerCase();
+
+      const products = await dbGetAll(STORE_PRODUCTS);
+
+      const filteredProducts = products
+        .filter((product) => {
+          const target = (
+            product.salesCode + " " +
+            product.name + " " +
+            (product.category || "")
+          ).toLowerCase();
+
+          return target.includes(keyword);
+        })
+        .sort((a, b) => a.salesCode.localeCompare(b.salesCode));
+
+      if (filteredProducts.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="10" class="empty-row">
+              저장된 상품이 없습니다.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      const rows = await Promise.all(
+        filteredProducts.map(async (product) => {
+          const imageRecord = await dbGet(STORE_IMAGES, product.salesCode);
+          const imageUrl = getImageUrl(imageRecord);
+
+          const imageHtml = imageUrl
+            ? `<img src="${imageUrl}" alt="${escapeHtml(product.name)}">`
+            : `<span style="color:#94a3b8;">없음</span>`;
+
+          return `
+            <tr>
+              <td>${imageHtml}</td>
+              <td>
+                <button
+                  class="small"
+                  style="color:#1d4ed8; background:#dbeafe;"
+                  onclick="window.loadProductToForm('${product.salesCode}')"
+                >
+                  ${escapeHtml(product.salesCode)}
+                </button>
+              </td>
+              <td>${escapeHtml(product.name)}</td>
+              <td>${formatNumber(product.width, 1)} mm</td>
+              <td>${formatNumber(product.depth, 1)} mm</td>
+              <td>${formatNumber(product.height, 1)} mm</td>
+              <td>${formatNumber(product.salesRevenue)}</td>
+              <td>${formatNumber(product.profitMargin, 1)}%</td>
+              <td>${escapeHtml(product.category || "-")}</td>
+              <td>
+                <button
+                  class="small red"
+                  onclick="window.deleteProduct('${product.salesCode}')"
+                >
+                  삭제
+                </button>
+              </td>
+            </tr>
+          `;
+        })
+      );
+
+      tbody.innerHTML = rows.join("");
+    }
+
+    window.loadProductToForm = loadProductToForm;
+    window.deleteProduct = deleteProduct;
+
+    /* =========================================================
+       5. 상품사진 저장 · 삭제
+    ========================================================= */
+
+    async function renderProductPreview(containerId, product, imageRecord) {
+      const container = $(containerId);
+
+      if (!product) {
+        container.innerHTML = "상품 정보가 없습니다.";
+        return;
+      }
+
+      const imageUrl = getImageUrl(imageRecord);
+
+      const imageHtml = imageUrl
+        ? `<img src="${imageUrl}" alt="${escapeHtml(product.name)}">`
+        : `<div class="no-image">등록된<br>상품 사진 없음</div>`;
+
+      container.innerHTML = `
+        <div class="product-preview">
+          <div>${imageHtml}</div>
+          <div>
+            <h3 class="product-info-name">${escapeHtml(product.name)}</h3>
+            <p class="product-info-line"><strong>판매코드:</strong> ${escapeHtml(product.salesCode)}</p>
+            <p class="product-info-line">
+              <strong>규격:</strong>
+              ${formatNumber(product.width, 1)}W ×
+              ${formatNumber(product.depth, 1)}D ×
+              ${formatNumber(product.height, 1)}H mm
+            </p>
+            <p class="product-info-line"><strong class="kpi">매출액:</strong> ${formatNumber(product.salesRevenue || 0)}원</p>
+            <p class="product-info-line"><strong class="kpi">이익률:</strong> ${formatNumber(product.profitMargin || 0, 1)}%</p>
+            <p class="product-info-line"><strong>카테고리:</strong> ${escapeHtml(product.category || "-")}</p>
+          </div>
+        </div>
+      `;
+    }
+
+    async function findImageProduct() {
+      const salesCode = $("imageSalesCode").value.trim();
+
+      if (!isValidSalesCode(salesCode)) {
+        showStatus("imageStatus", "판매코드는 숫자 13자리여야 합니다.", "error");
+        return;
+      }
+
+      const product = await dbGet(STORE_PRODUCTS, salesCode);
+      const imageRecord = await dbGet(STORE_IMAGES, salesCode);
+
+      if (!product) {
+        $("imageProductResult").innerHTML = "등록된 상품마스터가 없습니다.";
+        showStatus(
+          "imageStatus",
+          "먼저 상품마스터에 해당 판매코드를 등록하세요.",
+          "error"
+        );
+        return;
+      }
+
+      await renderProductPreview("imageProductResult", product, imageRecord);
+      showStatus("imageStatus", "상품을 확인했습니다.", "success");
+    }
+
+    async function saveProductImage() {
+      const salesCode = $("imageSalesCode").value.trim();
+      const file = $("productImageFile").files[0];
+
+      if (!isValidSalesCode(salesCode)) {
+        showStatus("imageStatus", "판매코드는 숫자 13자리여야 합니다.", "error");
+        return;
+      }
+
+      const product = await dbGet(STORE_PRODUCTS, salesCode);
+
+      if (!product) {
+        showStatus(
+          "imageStatus",
+          "해당 판매코드의 상품마스터가 없습니다. 먼저 상품을 등록하세요.",
+          "error"
+        );
+        return;
+      }
+
+      if (!file) {
+        showStatus("imageStatus", "저장할 사진 파일을 선택하세요.", "error");
+        return;
+      }
+
+      if (!file.type.startsWith("image/")) {
+        showStatus("imageStatus", "이미지 파일만 저장할 수 있습니다.", "error");
+        return;
+      }
+
+      const imageRecord = {
+        salesCode: salesCode,
+        fileName: file.name,
+        fileType: file.type,
+        blob: file,
+        updatedAt: new Date().toISOString()
+      };
+
+      await dbPut(STORE_IMAGES, imageRecord);
+
+      $("productImageFile").value = "";
+      await findImageProduct();
+      await renderMasterTable();
+
+      showStatus(
+        "imageStatus",
+        "상품 사진이 저장되었습니다: " + product.name,
+        "success"
+      );
+    }
+
+    async function deleteProductImage() {
+      const salesCode = $("imageSalesCode").value.trim();
+
+      if (!isValidSalesCode(salesCode)) {
+        showStatus("imageStatus", "판매코드는 숫자 13자리여야 합니다.", "error");
+        return;
+      }
+
+      const imageRecord = await dbGet(STORE_IMAGES, salesCode);
+
+      if (!imageRecord) {
+        showStatus("imageStatus", "삭제할 등록 사진이 없습니다.", "error");
+        return;
+      }
+
+      const confirmed = confirm("판매코드 " + salesCode + "의 상품사진을 삭제하시겠습니까?");
+
+      if (!confirmed) {
+        return;
+      }
+
+      await dbDelete(STORE_IMAGES, salesCode);
+      await findImageProduct();
+      await renderMasterTable();
+
+      showStatus("imageStatus", "상품사진을 삭제했습니다.", "success");
+    }
+
+    /* =========================================================
+       6. CSV 업로드
+    ========================================================= */
+
+    function parseCsvLine(line) {
+      const result = [];
+      let current = "";
+      let inQuotes = false;
+
+      for (let i = 0; i < line.length; i++) {
+        const char = line[i];
+        const nextChar = line[i + 1];
+
+        if (char === '"') {
+          if (inQuotes && nextChar === '"') {
+            current += '"';
+            i++;
+          } else {
+            inQuotes = !inQuotes;
+          }
+        } else if (char === "," && !inQuotes) {
+          result.push(current.trim());
+          current = "";
+        } else {
+          current += char;
+        }
+      }
+
+      result.push(current.trim());
+      return result;
+    }
+
+    function normalizeHeader(header) {
+      return String(header)
+        .replace(/^\uFEFF/, "")
+        .replace(/\s/g, "")
+        .toLowerCase();
+    }
+
+    function findColumnIndex(headers, candidates) {
+      for (const candidate of candidates) {
+        const index = headers.findIndex((header) => header === candidate);
+        if (index >= 0) {
+          return index;
+        }
+      }
+
+      return -1;
+    }
+
+    async function uploadCsvMaster() {
+      const file = $("csvFile").files[0];
+
+      if (!file) {
+        showStatus("csvStatus", "업로드할 CSV 파일을 선택하세요.", "error");
+        return;
+      }
+
+      const text = await file.text();
+      const lines = text
+        .replace(/\r\n/g, "\n")
+        .replace(/\r/g, "\n")
+        .split("\n")
+        .filter((line) => line.trim() !== "");
+
+      if (lines.length < 2) {
+        showStatus(
+          "csvStatus",
+          "헤더와 상품 데이터가 포함된 CSV 파일이 필요합니다.",
+          "error"
+        );
+        return;
+      }
+
+      const headers = parseCsvLine(lines[0]).map(normalizeHeader);
+
+      const columnMap = {
+        salesCode: findColumnIndex(headers, ["판매코드", "salescode", "sku", "상품코드"]),
+        name: findColumnIndex(headers, ["상품명", "productname", "name"]),
+        width: findColumnIndex(headers, ["가로(mm)", "가로", "width(mm)", "width"]),
+        depth: findColumnIndex(headers, ["깊이(mm)", "깊이", "depth(mm)", "depth"]),
+        height: findColumnIndex(headers, ["높이(mm)", "높이", "height(mm)", "height"]),
+        volume: findColumnIndex(headers, ["체적(l)", "체적", "volume(l)", "volume"]),
+        category: findColumnIndex(headers, ["카테고리", "category"]),
+        recommendedFacing: findColumnIndex(headers, ["권장페이싱", "권장페이싱수", "recommendedfacing", "facing"]),
+        note: findColumnIndex(headers, ["비고", "note", "memo"]),
+        salesVolume: findColumnIndex(headers, ["판매량", "salesvolume"]),
+        salesRevenue: findColumnIndex(headers, ["매출액", "salesrevenue"]),
+        profitMargin: findColumnIndex(headers, ["이익률(%)", "이익률", "profitmargin(%)", "profitmargin"]),
+      };
+
+      const requiredColumns = [
+        ["판매코드", columnMap.salesCode],
+        ["상품명", columnMap.name],
+        ["가로(mm)", columnMap.width],
+        ["깊이(mm)", columnMap.depth],
+        ["높이(mm)", columnMap.height]
+      ];
+
+      const missingColumns = requiredColumns
+        .filter((item) => item[1] < 0)
+        .map((item) => item[0]);
+
+      if (missingColumns.length > 0) {
+        showStatus(
+          "csvStatus",
+          "필수 열을 찾을 수 없습니다: " + missingColumns.join(", "),
+          "error"
+        );
+        return;
+      }
+
+      let successCount = 0;
+      const errorRows = [];
+
+      for (let rowIndex = 1; rowIndex < lines.length; rowIndex++) {
+        const values = parseCsvLine(lines[rowIndex]);
+
+        const rawProduct = {
+          salesCode: values[columnMap.salesCode],
+          name: values[columnMap.name],
+          width: values[columnMap.width],
+          depth: values[columnMap.depth],
+          height: values[columnMap.height],
+          volume: columnMap.volume >= 0 ? values[columnMap.volume] : "",
+          category: columnMap.category >= 0 ? values[columnMap.category] : "",
+          recommendedFacing:
+            columnMap.recommendedFacing >= 0
+              ? values[columnMap.recommendedFacing]
+              : 1,
+          note: columnMap.note >= 0 ? values[columnMap.note] : "",
+          salesVolume: columnMap.salesVolume >= 0 ? values[columnMap.salesVolume] : "0",
+          salesRevenue: columnMap.salesRevenue >= 0 ? values[columnMap.salesRevenue] : "0",
+          profitMargin: columnMap.profitMargin >= 0 ? values[columnMap.profitMargin] : "0",
+        };
+
+        const product = normalizeProduct(rawProduct);
+
+        if (
+          !isValidSalesCode(product.salesCode) ||
+          !product.name ||
+          product.width <= 0 ||
+          product.depth <= 0 ||
+          product.height <= 0
+        ) {
+          errorRows.push(rowIndex + 1);
+          continue;
+        }
+
+        await dbPut(STORE_PRODUCTS, product);
+        successCount++;
+      }
+
+      $("csvFile").value = "";
+      await renderMasterTable();
+
+      let message = successCount + "개 상품을 저장 또는 갱신했습니다.";
+
+      if (errorRows.length > 0) {
+        message += "<br>오류 행: " + errorRows.slice(0, 20).join(", ") + (errorRows.length > 20 ? "..." : "");
+      }
+
+      showStatus(
+        "csvStatus",
+        message,
+        errorRows.length > 0 ? "info" : "success"
+      );
+    }
+
+    function downloadCsvSample() {
+      const csv = [
+        "판매코드,상품명,가로(mm),깊이(mm),높이(mm),체적(L),카테고리,권장페이싱,비고,판매량,매출액,이익률(%)",
+        "8801234567890,샘플 탄산음료 500ml,65,65,210,0.887,음료,3,대표 상품,150,450000,15.5",
+        "8801234567891,샘플 생수 500ml,63,63,200,0.794,음료,4,,80,120000,22.0"
+      ].join("\n");
+
+      const blob = new Blob(["\uFEFF" + csv], {
+        type: "text/csv;charset=utf-8"
+      });
+
+      downloadBlob(blob, "상품마스터_업로드양식_v2.csv");
+    }
+    
+    // ----------- NEW FEATURE: Image File Batch Upload -----------
+    async function uploadImageFiles() {
+        const files = $("imageFiles").files;
+        if (!files.length) {
+            showStatus("imageFilesStatus", "업로드할 이미지 파일들을 선택하세요.", "error");
+            return;
+        }
+
+        showStatus("imageFilesStatus", `총 ${files.length}개의 이미지 파일 등록을 시작합니다...`, "info");
+
+        let successCount = 0;
+        const errorList = [];
+        let skippedCount = 0;
+
+        for (const file of files) {
+            const fileName = file.name;
+            const salesCode = fileName.substring(0, fileName.lastIndexOf('.'));
+
+            if (!isValidSalesCode(salesCode)) {
+                skippedCount++;
+                continue;
+            }
+
+            const product = await dbGet(STORE_PRODUCTS, salesCode);
+            if (!product) {
+                skippedCount++;
+                continue;
+            }
+
+            try {
+                const imageRecord = {
+                    salesCode: salesCode,
+                    fileName: file.name,
+                    fileType: file.type,
+                    blob: file,
+                    updatedAt: new Date().toISOString()
+                };
+                await dbPut(STORE_IMAGES, imageRecord);
+                successCount++;
+            } catch (error) {
+                console.error(`Failed to save image for ${salesCode}`, error);
+                errorList.push(salesCode);
+            }
+        }
+        
+        $("imageFiles").value = "";
+        await renderMasterTable();
+
+        let message = `<strong>총 ${successCount}개 사진 저장 완료.</strong>`;
+        if (errorList.length > 0) {
+            message += `<br>실패 ${errorList.length}건`;
+        }
+        if (skippedCount > 0) {
+            message += `<br>건너뜀 ${skippedCount}건 (유효하지 않은 파일명 또는 상품마스터에 없는 코드)`;
+        }
+        
+        showStatus("imageFilesStatus", message, errorList.length > 0 ? "info" : "success");
+    }
+
+
+    /* =========================================================
+       7. POG 상품 조회 · 배치
+    ========================================================= */
+
+    async function findPogProduct() {
+      const salesCode = $("pogSalesCode").value.trim();
+
+      if (!isValidSalesCode(salesCode)) {
+        currentProduct = null;
+        $("pogProductResult").innerHTML =
+          "판매코드는 숫자 13자리로 입력해야 합니다.";
+        showStatus("pogStatus", "판매코드 형식을 확인하세요.", "error");
+        return;
+      }
+
+      const product = await dbGet(STORE_PRODUCTS, salesCode);
+      const imageRecord = await dbGet(STORE_IMAGES, salesCode);
+
+      if (!product) {
+        currentProduct = null;
+        $("pogProductResult").innerHTML =
+          "등록된 상품마스터가 없습니다.<br><br>" +
+          "상품마스터 관리 탭에서 먼저 판매코드와 상품규격을 등록하세요.";
+
+        showStatus(
+          "pogStatus",
+          "해당 판매코드의 상품을 찾지 못했습니다.",
+          "error"
+        );
+        return;
+      }
+
+      currentProduct = product;
+
+      await renderProductPreview("pogProductResult", product, imageRecord);
+      $("facingCount").value = product.recommendedFacing || 1;
+
+      showStatus(
+        "pogStatus",
+        "상품을 불러왔습니다. 선반과 페이싱을 선택한 뒤 배치하세요.",
+        "success"
+      );
+    }
+
+    function applyRecommendedFacing() {
+      if (!currentProduct) {
+        showStatus(
+          "pogStatus",
+          "먼저 판매코드를 조회하여 상품을 불러오세요.",
+          "error"
+        );
+        return;
+      }
+
+      $("facingCount").value = currentProduct.recommendedFacing || 1;
+
+      showStatus(
+        "pogStatus",
+        "권장 페이싱 " + (currentProduct.recommendedFacing || 1) + "을 적용했습니다.",
+        "success"
+      );
+    }
+
+    async function addProductToShelf() {
+      if (!currentProduct) {
+        showStatus(
+          "pogStatus",
+          "먼저 판매코드를 조회하여 상품을 불러오세요.",
+          "error"
+        );
+        return;
+      }
+
+      const shelfIndex = toNumber($("targetShelf").value) - 1;
+      const facing = Math.floor(toNumber($("facingCount").value, 1));
+
+      if (shelfIndex < 0 || shelfIndex >= currentPog.shelfCount) {
+        showStatus("pogStatus", "배치할 선반을 선택하세요.", "error");
+        return;
+      }
+
+      if (facing < 1) {
+        showStatus("pogStatus", "페이싱은 1 이상이어야 합니다.", "error");
+        return;
+      }
+
+      currentPog.shelves[shelfIndex].push({
+        salesCode: currentProduct.salesCode,
+        facing: facing,
+        addedAt: new Date().toISOString()
+      });
+
+      currentPog.updatedAt = new Date().toISOString();
+
+      renderPog();
+
+      showStatus(
+        "pogStatus",
+        currentProduct.name + " 상품을 " +
+        (shelfIndex + 1) + "단에 " + facing + " 페이싱 배치했습니다.",
+        "success"
+      );
+    }
+
+    async function removeShelfItem(shelfIndex, itemIndex) {
+      const item = currentPog.shelves[shelfIndex][itemIndex];
+
+      if (!item) {
+        return;
+      }
+
+      const product = await dbGet(STORE_PRODUCTS, item.salesCode);
+      const productName = product ? product.name : item.salesCode;
+
+      const confirmed = confirm(
+        "[" + productName + "] 상품 " + item.facing +
+        " 페이싱을 " + (shelfIndex + 1) + "단에서 삭제하시겠습니까?"
+      );
+
+      if (!confirmed) {
+        return;
+      }
+
+      currentPog.shelves[shelfIndex].splice(itemIndex, 1);
+      currentPog.updatedAt = new Date().toISOString();
+
+      renderPog();
+    }
+
+    window.removeShelfItem = removeShelfItem;
+
+    function createShelfSelectOptions() {
+      const targetShelf = $("targetShelf");
+      const currentValue = targetShelf.value || "1";
+
+      targetShelf.innerHTML = "";
+
+      for (let i = 1; i <= currentPog.shelfCount; i++) {
+        const option = document.createElement("option");
+        option.value = i;
+        option.textContent = i + "단";
+        targetShelf.appendChild(option);
+      }
+
+      targetShelf.value =
+        Number(currentValue) <= currentPog.shelfCount
+          ? currentValue
+          : "1";
+    }
+
+    /* =========================================================
+       8. POG 선반 설정 · 화면 렌더링
+    ========================================================= */
+
+    function applyPogInputToCurrentData() {
+      const newShelfCount = Math.floor(toNumber($("shelfCount").value, 5));
+      const shelfWidth = toNumber($("shelfWidth").value, 900);
+      const shelfDepth = toNumber($("shelfDepth").value, 400);
+      const productGap = toNumber($("productGap").value, 3);
+
+      currentPog.title = $("pogTitle").value.trim() || "신규 POG 작업";
+      currentPog.storeName = $("storeName").value.trim();
+      currentPog.shelfCount = Math.min(6, Math.max(4, newShelfCount));
+      currentPog.shelfWidth = Math.max(100, shelfWidth);
+      currentPog.shelfDepth = Math.max(100, shelfDepth);
+      currentPog.productGap = Math.max(0, productGap);
+
+      while (currentPog.shelves.length < currentPog.shelfCount) {
+        currentPog.shelves.push([]);
+      }
+
+      if (currentPog.shelves.length > currentPog.shelfCount) {
+        const removedShelves = currentPog.shelves.slice(currentPog.shelfCount);
+
+        const hasProductsInRemovedShelf = removedShelves.some(
+          (shelf) => shelf.length > 0
+        );
+
+        if (hasProductsInRemovedShelf) {
+          const confirmed = confirm(
+            "줄이는 선반 단에 배치된 상품이 있습니다.\n" +
+            "해당 상품 배치를 삭제하고 단수를 변경하시겠습니까?"
+          );
+
+          if (!confirmed) {
+            $("shelfCount").value = currentPog.shelfCount;
+            return false;
+          }
+        }
+
+        currentPog.shelves = currentPog.shelves.slice(0, currentPog.shelfCount);
+      }
+
+      currentPog.updatedAt = new Date().toISOString();
+      return true;
+    }
+
+    function applyShelfSettings() {
+      const success = applyPogInputToCurrentData();
+
+      if (!success) {
+        return;
+      }
+
+      createShelfSelectOptions();
+      renderPog();
+
+      showStatus("pogStatus", "선반 설정을 적용했습니다.", "success");
+    }
+
+    function updatePogHeader() {
+      $("displayPogTitle").textContent =
+        currentPog.title || "신규 POG 작업";
+
+      $("displayStoreName").textContent =
+        currentPog.storeName || "매장명 / 작업 구분 미입력";
+
+      $("displayFixtureInfo").textContent =
+        currentPog.shelfCount + "단 / 폭 " +
+        formatNumber(currentPog.shelfWidth) + "mm / 깊이 " +
+        formatNumber(currentPog.shelfDepth) + "mm";
+    }
+
+    async function getShelfUsage(shelfItems) {
+      let usedWidth = 0;
+      const itemDetails = [];
+
+      for (const item of shelfItems) {
+        const product = await dbGet(STORE_PRODUCTS, item.salesCode);
+
+        if (!product) {
+          itemDetails.push({
+            item: item,
+            product: null,
+            widthUsed: 0
+          });
+          continue;
+        }
+
+        const widthUsed =
+          (product.width * item.facing) +
+          (currentPog.productGap * Math.max(0, item.facing - 1));
+
+        usedWidth += widthUsed;
+
+        itemDetails.push({
+          item: item,
+          product: product,
+          widthUsed: widthUsed
+        });
+      }
+
+      if (shelfItems.length > 1) {
+        usedWidth += currentPog.productGap * (shelfItems.length - 1);
+      }
+
+      return {
+        usedWidth: usedWidth,
+        remainingWidth: currentPog.shelfWidth - usedWidth,
+        itemDetails: itemDetails
+      };
+    }
+
+    async function renderPog() {
+      updatePogHeader();
+      createShelfSelectOptions();
+
+      let totalRevenue = 0;
+      let totalProfit = 0;
+
+      const shelfArea = $("shelfArea");
+      const warningBox = $("shelfWarningBox");
+
+      shelfArea.innerHTML = "";
+      warningBox.innerHTML = "";
+
+      const warnings = [];
+
+      for (let shelfIndex = 0; shelfIndex < currentPog.shelfCount; shelfIndex++) {
+        const shelfItems = currentPog.shelves[shelfIndex] || [];
+
+        const shelfUsage = await getShelfUsage(shelfItems);
+
+        const shelfRow = document.createElement("div");
+        shelfRow.className = "shelf-row";
+        shelfRow.dataset.shelfIndex = shelfIndex; // For drag & drop
+
+        // --- Drag & Drop Event Listeners ---
+        shelfRow.addEventListener("dragover", handleDragOver);
+        shelfRow.addEventListener("dragleave", handleDragLeave);
+        shelfRow.addEventListener("drop", handleDrop);
+        // ------------------------------------
+
+        if (shelfUsage.usedWidth > currentPog.shelfWidth) {
+          shelfRow.classList.add("over-width");
+
+          warnings.push(
+            (shelfIndex + 1) + "단: 선반 폭을 " +
+            formatNumber(
+              shelfUsage.usedWidth - currentPog.shelfWidth,
+              1
+            ) +
+            "mm 초과했습니다."
+          );
+        }
+
+        const shelfLabel = document.createElement("div");
+        shelfLabel.className = "shelf-label";
+        shelfLabel.textContent = (shelfIndex + 1) + "단";
+
+        const shelfSpec = document.createElement("div");
+        shelfSpec.className = "shelf-spec";
+
+        const remainingText =
+          shelfUsage.remainingWidth >= 0
+            ? "남은 폭: " +
+              formatNumber(shelfUsage.remainingWidth, 1) +
+              "mm"
+            : "초과: " +
+              formatNumber(Math.abs(shelfUsage.remainingWidth), 1) +
+              "mm";
+
+        shelfSpec.textContent =
+          "사용: " +
+          formatNumber(shelfUsage.usedWidth, 1) +
+          " / " +
+          formatNumber(currentPog.shelfWidth, 1) +
+          "mm · " +
+          remainingText;
+
+        shelfRow.appendChild(shelfLabel);
+        shelfRow.appendChild(shelfSpec);
+
+        for (let itemIndex = 0; itemIndex < shelfUsage.itemDetails.length; itemIndex++) {
+          const detail = shelfUsage.itemDetails[itemIndex];
+          const item = detail.item;
+          const product = detail.product;
+
+          if (!product) {
+            const missingItem = document.createElement("div");
+            missingItem.className = "shelf-item";
+            missingItem.style.width = "65px";
+            missingItem.title =
+              "상품마스터에서 삭제된 판매코드: " + item.salesCode;
+
+            missingItem.innerHTML = `
+              <div class="shelf-item-noimg">
+                상품정보<br>없음
+              </div>
+            `;
+
+            missingItem.addEventListener("click", () => {
+              removeShelfItem(shelfIndex, itemIndex);
+            });
+
+            shelfRow.appendChild(missingItem);
+            continue;
+          }
+          
+          // --- KPI Calculation ---
+          const revenuePerFacing = product.salesRevenue || 0;
+          const profitPerFacing = (product.salesRevenue * (product.profitMargin / 100)) || 0;
+          totalRevenue += revenuePerFacing * item.facing;
+          totalProfit += profitPerFacing * item.facing;
+
+          const imageRecord = await dbGet(STORE_IMAGES, product.salesCode);
+          const imageUrl = getImageUrl(imageRecord);
+
+          const visualWidthPerFacing = Math.min(
+            180,
+            Math.max(
+              28,
+              (product.width / currentPog.shelfWidth) * 720
+            )
+          );
+
+          const visualHeight = Math.min(
+            125,
+            Math.max(
+              60,
+              (product.height / 300) * 90
+            )
+          );
+
+          for (let facingIndex = 0; facingIndex < item.facing; facingIndex++) {
+            const productBox = document.createElement("div");
+            productBox.className = "shelf-item";
+
+            // --- KPI Classes ---
+            if (product.profitMargin > 20) { // Example: 20% 이익률 초과
+              productBox.classList.add("high-profit");
+            }
+            if (product.salesVolume < 10) { // Example: 판매량 10 미만
+              productBox.classList.add("low-sales");
+            }
+
+            productBox.style.width = visualWidthPerFacing + "px";
+            productBox.style.height = visualHeight + "px";
+
+            productBox.title =
+              product.name +
+              "\n판매코드: " + product.salesCode +
+              "\n규격: " +
+              product.width + " × " +
+              product.depth + " × " +
+              product.height + "mm" +
+              "\n그룹 페이싱: " + item.facing +
+              "\n클릭 시 이 상품 그룹 삭제";
+
+            // --- Drag & Drop attributes ---
+            productBox.draggable = true;
+            productBox.addEventListener("dragstart", (e) => handleDragStart(e, shelfIndex, itemIndex));
+            productBox.addEventListener("dragend", handleDragEnd);
+            // -----------------------------
+
+            if (imageUrl) {
+              productBox.innerHTML = `
+                <img src="${imageUrl}" alt="${escapeHtml(product.name)}">
+                <div class="shelf-item-name">
+                  ${escapeHtml(product.name)}
+                </div>
+              `;
+            } else {
+              productBox.innerHTML = `
+                <div class="shelf-item-noimg">
+                  ${escapeHtml(product.name)}
+                </div>
+                <div class="shelf-item-name">
+                  ${escapeHtml(product.salesCode)}
+                </div>
+              `;
+            }
+
+            productBox.addEventListener("click", () => {
+              removeShelfItem(shelfIndex, itemIndex);
+            });
+
+            shelfRow.appendChild(productBox);
+          }
+        }
+
+        shelfArea.appendChild(shelfRow);
+      }
+      
+      // --- KPI Display ---
+      $("displayPogKpi").innerHTML = `
+        총매출액: ${formatNumber(totalRevenue)}원 | 총이익: ${formatNumber(totalProfit)}원
+      `;
+
+      if (warnings.length > 0) {
+        warningBox.className = "warning-box show";
+        warningBox.innerHTML =
+          "<strong>선반 폭 초과 경고</strong><br>" +
+          warnings.map((warning) => "• " + escapeHtml(warning)).join("<br>");
+      } else {
+        warningBox.className = "warning-box";
+        warningBox.innerHTML = "";
+      }
+    }
+
+    function newPog() {
+      const confirmed = confirm(
+        "현재 화면의 배치 내용은 저장하지 않으면 사라집니다.\n새 POG 작업을 시작하시겠습니까?"
+      );
+
+      if (!confirmed) {
+        return;
+      }
+
+      currentProduct = null;
+      currentPog = createEmptyPog();
+
+      $("pogTitle").value = currentPog.title;
+      $("storeName").value = "";
+      $("shelfCount").value = "5";
+      $("shelfWidth").value = "900";
+      $("shelfDepth").value = "400";
+      $("productGap").value = "3";
+      $("pogSalesCode").value = "";
+      $("facingCount").value = "1";
+
+      $("pogProductResult").innerHTML =
+        "판매코드 13자리를 입력한 후 [상품 조회]를 누르세요.";
+
+      clearStatus("pogStatus");
+
+      createShelfSelectOptions();
+      renderPog();
+    }
+
+    /* =========================================================
+       8.5. Drag & Drop Handlers
+    ========================================================= */
+
+    function handleDragStart(event, shelfIndex, itemIndex) {
+      event.dataTransfer.setData("application/json", JSON.stringify({ shelfIndex, itemIndex }));
+      event.dataTransfer.effectAllowed = "move";
+      // Add a class to all facings of the same item
+      event.target.closest('.shelf-row').querySelectorAll('.shelf-item').forEach(el => {
+        if (el.title === event.target.title) {
+            el.classList.add('dragging');
+        }
+      });
+    }
+
+    function handleDragEnd(event) {
+        document.querySelectorAll('.shelf-item.dragging').forEach(el => el.classList.remove('dragging'));
+    }
+
+    function handleDragOver(event) {
+      event.preventDefault(); // Necessary to allow dropping
+      event.currentTarget.classList.add('drag-over');
+      event.dataTransfer.dropEffect = "move";
+    }
+
+    function handleDragLeave(event) {
+      event.currentTarget.classList.remove('drag-over');
+    }
+
+    function handleDrop(event) {
+      event.preventDefault();
+      event.currentTarget.classList.remove('drag-over');
+      
+      const sourceData = JSON.parse(event.dataTransfer.getData("application/json"));
+      const targetShelfIndex = Number(event.currentTarget.dataset.shelfIndex);
+
+      // Do nothing if dropped on the same shelf
+      if (sourceData.shelfIndex === targetShelfIndex) {
+        return;
+      }
+
+      // Logic to move the item
+      const movedItem = currentPog.shelves[sourceData.shelfIndex].splice(sourceData.itemIndex, 1)[0];
+      if (movedItem) {
+        currentPog.shelves[targetShelfIndex].push(movedItem);
+        currentPog.updatedAt = new Date().toISOString();
+        renderPog(); // Re-render the entire POG
+      }
+    }
+
+    /* =========================================================
+       9. POG 저장 · 불러오기 · 내보내기
+    ========================================================= */
+
+    async function saveCurrentPog() {
+      const success = applyPogInputToCurrentData();
+
+      if (!success) {
+        return;
+      }
+
+      if (!currentPog.id) {
+        currentPog.id = makeId();
+      }
+
+      currentPog.updatedAt = new Date().toISOString();
+
+      await dbPut(STORE_POGS, currentPog);
+
+      showStatus(
+        "pogStatus",
+        "POG가 저장되었습니다. 저장 시각: " + nowText(),
+        "success"
+      );
+
+      await renderProjectList();
+    }
+
+    async function renderProjectList() {
+      const projectList = $("projectList");
+      const projects = await dbGetAll(STORE_POGS);
+
+      projects.sort((a, b) => {
+        return new Date(b.updatedAt || 0) - new Date(a.updatedAt || 0);
+      });
+
+      if (projects.length === 0) {
+        projectList.innerHTML = `
+          <div style="padding:12px 0; color:#64748b; font-size:13px;">
+            저장된 POG가 없습니다.
+          </div>
+        `;
+        return;
+      }
+
+      projectList.innerHTML = projects.map((project) => {
+        const updatedText = project.updatedAt
+          ? new Date(project.updatedAt).toLocaleString("ko-KR")
+          : "-";
+
+        return `
+          <div class="project-item">
+            <div>
+              <strong>${escapeHtml(project.title || "제목 없는 POG")}</strong>
+              <span>
+                ${escapeHtml(project.storeName || "작업 구분 미입력")}
+                · ${project.shelfCount || 0}단
+                · 저장: ${updatedText}
+              </span>
+            </div>
+
+            <div style="display:flex; gap:5px;">
+              <button
+                class="small"
+                onclick="window.loadPogProject('${project.id}')"
+              >
+                불러오기
+              </button>
+
+              <button
+                class="small red"
+                onclick="window.deletePogProject('${project.id}')"
+              >
+                삭제
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function loadPogProject(projectId) {
+      const project = await dbGet(STORE_POGS, projectId);
+
+      if (!project) {
+        alert("저장된 POG를 찾을 수 없습니다.");
+        return;
+      }
+
+      const confirmed = confirm(
+        "[" + (project.title || "제목 없는 POG") + "] POG를 불러오시겠습니까?\n" +
+        "현재 화면의 저장하지 않은 배치 내용은 사라집니다."
+      );
+
+      if (!confirmed) {
+        return;
+      }
+
+      currentProduct = null;
+
+      currentPog = {
+        id: project.id,
+        title: project.title || "제목 없는 POG",
+        storeName: project.storeName || "",
+        shelfCount: project.shelfCount || 5,
+        shelfWidth: project.shelfWidth || 900,
+        shelfDepth: project.shelfDepth || 400,
+        productGap: project.productGap ?? 3,
+        shelves: Array.isArray(project.shelves)
+          ? project.shelves
+          : [[], [], [], [], []],
+        updatedAt: project.updatedAt || null
+      };
+
+      while (currentPog.shelves.length < currentPog.shelfCount) {
+        currentPog.shelves.push([]);
+      }
+
+      $("pogTitle").value = currentPog.title;
+      $("storeName").value = currentPog.storeName;
+      $("shelfCount").value = currentPog.shelfCount;
+      $("shelfWidth").value = currentPog.shelfWidth;
+      $("shelfDepth").value = currentPog.shelfDepth;
+      $("productGap").value = currentPog.productGap;
+
+      $("pogSalesCode").value = "";
+      $("facingCount").value = "1";
+
+      $("pogProductResult").innerHTML =
+        "판매코드 13자리를 입력한 후 [상품 조회]를 누르세요.";
+
+      createShelfSelectOptions();
+      await renderPog();
+
+      activateTab("tabPog");
+
+      showStatus(
+        "pogStatus",
+        "저장된 POG를 불러왔습니다: " + currentPog.title,
+        "success"
+      );
+    }
+
+    async function deletePogProject(projectId) {
+      const project = await dbGet(STORE_POGS, projectId);
+
+      if (!project) {
+        return;
+      }
+
+      const confirmed = confirm(
+        "[" + (project.title || "제목 없는 POG") + "] POG를 삭제하시겠습니까?"
+      );
+
+      if (!confirmed) {
+        return;
+      }
+
+      await dbDelete(STORE_POGS, projectId);
+
+      if (currentPog.id === projectId) {
+        currentPog.id = null;
+      }
+
+      await renderProjectList();
+    }
+
+    async function exportPogToCsv() {
+      try {
+        showStatus("pogStatus", "CSV 리포트 파일을 생성 중입니다...", "info");
+        
+        let csvContent = "선반,상품명,판매코드,페이싱,가로(mm),깊이(mm),높이(mm),개별매출액,총매출액,이익률(%)\n";
+
+        for (let i = 0; i < currentPog.shelves.length; i++) {
+          const shelfItems = currentPog.shelves[i];
+          for (const item of shelfItems) {
+            const product = await dbGet(STORE_PRODUCTS, item.salesCode);
+            if (!product) continue;
+
+            const row = [
+              i + 1, // 선반
+              `"${product.name}"`, // 상품명 (따옴표로 감싸기)
+              product.salesCode,
+              item.facing,
+              product.width,
+              product.depth,
+              product.height,
+              product.salesRevenue || 0,
+              (product.salesRevenue || 0) * item.facing,
+              product.profitMargin || 0
+            ].join(",");
+
+            csvContent += row + "\n";
+          }
+        }
+
+        const blob = new Blob(["\uFEFF" + csvContent], { type: "text/csv;charset=utf-8;" });
+        const fileName = `${(currentPog.title || "POG").replace(/[^a-z0-9_]/gi, '-')}_Report.csv`;
+        downloadBlob(blob, fileName);
+        
+        showStatus("pogStatus", "CSV 리포트 다운로드를 시작했습니다.", "success");
+
+      } catch (error) {
+        console.error("CSV export failed:", error);
+        showStatus("pogStatus", "리포트 내보내기 중 오류가 발생했습니다.", "error");
+      }
+    }
+
+    window.loadPogProject = loadPogProject;
+    window.deletePogProject = deletePogProject;
+
+    /* =========================================================
+       10. JSON 전체 백업 · 복원
+    ========================================================= */
+
+    function blobToBase64(blob) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+
+        reader.onloadend = function() {
+          resolve(reader.result);
+        };
+
+        reader.onerror = function() {
+          reject(reader.error);
+        };
+
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    function base64ToBlob(dataUrl) {
+      const parts = dataUrl.split(",");
+      const metadata = parts[0];
+      const base64Data = parts[1];
+
+      const mimeMatch = metadata.match(/data:(.*?);base64/);
+      const mimeType = mimeMatch ? mimeMatch[1] : "application/octet-stream";
+
+      const byteCharacters = atob(base64Data);
+      const byteNumbers = new Array(byteCharacters.length);
+
+      for (let i = 0; i < byteCharacters.length; i++) {
+        byteNumbers[i] = byteCharacters.charCodeAt(i);
+      }
+
+      const byteArray = new Uint8Array(byteNumbers);
+
+      return new Blob([byteArray], {
+        type: mimeType
+      });
+    }
+
+    function downloadBlob(blob, fileName) {
+      const url = URL.createObjectURL(blob);
+
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = fileName;
+
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+
+      setTimeout(() => {
+        URL.revokeObjectURL(url);
+      }, 1000);
+    }
+
+    async function backupAllData() {
+      try {
+        showStatus(
+          "backupStatus",
+          "백업 파일을 만드는 중입니다. 사진이 많으면 시간이 조금 걸릴 수 있습니다.",
+          "info"
+        );
+
+        const products = await dbGetAll(STORE_PRODUCTS);
+        const images = await dbGetAll(STORE_IMAGES);
+        const pogProjects = await dbGetAll(STORE_POGS);
+
+        const backupImages = [];
+
+        for (const image of images) {
+          const base64 = await blobToBase64(image.blob);
+
+          backupImages.push({
+            salesCode: image.salesCode,
+            fileName: image.fileName,
+            fileType: image.fileType,
+            base64: base64,
+            updatedAt: image.updatedAt
+          });
+        }
+
+        const backupData = {
+          appName: "개인용 POG 자동 진열 프로그램",
+          backupVersion: 2.2, // Version Update
+          backupDate: new Date().toISOString(),
+          products: products,
+          productImages: backupImages,
+          pogProjects: pogProjects
+        };
+
+        const json = JSON.stringify(backupData, null, 2);
+
+        const blob = new Blob([json], {
+          type: "application/json;charset=utf-8"
+        });
+
+        const date = new Date();
+        const dateText =
+          date.getFullYear() +
+          "-" +
+          String(date.getMonth() + 1).padStart(2, "0") +
+          "-" +
+          String(date.getDate()).padStart(2, "0") +
+          "_" +
+          String(date.getHours()).padStart(2, "0") +
+          String(date.getMinutes()).padStart(2, "0");
+
+        downloadBlob(blob, "POG_전체백업_v2.2_" + dateText + ".json");
+
+        showStatus(
+          "backupStatus",
+          "백업 파일을 다운로드했습니다. 상품 " +
+          products.length + "개, 사진 " +
+          images.length + "개, POG " +
+          pogProjects.length + "개가 포함되었습니다.",
+          "success"
+        );
+      } catch (error) {
+        console.error(error);
+
+        showStatus(
+          "backupStatus",
+          "백업 중 오류가 발생했습니다: " + error.message,
+          "error"
+        );
+      }
+    }
+
+    async function restoreAllData() {
+      const file = $("restoreFile").files[0];
+
+      if (!file) {
+        showStatus(
+          "restoreStatus",
+          "복원할 JSON 백업 파일을 선택하세요.",
+          "error"
+        );
+        return;
+      }
+
+      const confirmed = confirm(
+        "복원을 시작하시겠습니까?\n\n" +
+        "동일한 판매코드와 동일한 POG ID가 있으면 백업 파일 데이터로 갱신됩니다.\n" +
+        "현재 데이터 전체를 삭제하지 않고 백업 데이터를 추가·갱신합니다."
+      );
+
+      if (!confirmed) {
+        return;
+      }
+
+      try {
+        showStatus(
+          "restoreStatus",
+          "데이터를 복원하는 중입니다. 사진이 많으면 시간이 조금 걸릴 수 있습니다.",
+          "info"
+        );
+
+        const text = await file.text();
+        const backupData = JSON.parse(text);
+
+        if (!backupData || !Array.isArray(backupData.products)) {
+          throw new Error("올바른 POG 백업 JSON 파일이 아닙니다.");
+        }
+
+        let productCount = 0;
+        let imageCount = 0;
+        let pogCount = 0;
+
+        for (const product of backupData.products || []) {
+          if (product && isValidSalesCode(product.salesCode)) {
+            // Restore with new KPI fields, providing defaults if they don't exist
+            const restoredProduct = normalizeProduct(product);
+            await dbPut(STORE_PRODUCTS, restoredProduct);
+            productCount++;
+          }
+        }
+
+        for (const image of backupData.productImages || []) {
+          if (
+            image &&
+            isValidSalesCode(image.salesCode) &&
+            image.base64
+          ) {
+            const blob = base64ToBlob(image.base64);
+
+            await dbPut(STORE_IMAGES, {
+              salesCode: image.salesCode,
+              fileName: image.fileName || "image",
+              fileType: image.fileType || blob.type,
+              blob: blob,
+              updatedAt: image.updatedAt || new Date().toISOString()
+            });
+
+            imageCount++;
+          }
+        }
+
+        for (const project of backupData.pogProjects || []) {
+          if (project && project.id) {
+            await dbPut(STORE_POGS, project);
+            pogCount++;
+          }
+        }
+
+        $("restoreFile").value = "";
+
+        await renderMasterTable();
+        await renderProjectList();
+        await renderPog();
+
+        showStatus(
+          "restoreStatus",
+          "복원이 완료되었습니다. 상품 " +
+          productCount + "개, 사진 " +
+          imageCount + "개, POG " +
+          pogCount + "개를 복원했습니다.",
+          "success"
+        );
+      } catch (error) {
+        console.error(error);
+
+        showStatus(
+          "restoreStatus",
+          "복원 중 오류가 발생했습니다: " + error.message,
+          "error"
+        );
+      }
+    }
+
+    /* =========================================================
+       11. 브라우저 저장공간 확인
+    ========================================================= */
+
+    async function showStorageInfo() {
+      try {
+        if (!navigator.storage || !navigator.storage.estimate) {
+          showStatus(
+            "storageInfo",
+            "이 브라우저에서는 저장공간 정보를 제공하지 않습니다.",
+            "info"
+          );
+          return;
+        }
+
+        const estimate = await navigator.storage.estimate();
+
+        const usageMB = (estimate.usage / 1024 / 1024).toFixed(2);
+        const quotaMB = (estimate.quota / 1024 / 1024).toFixed(2);
+
+        let persistentText = "";
+
+        if (navigator.storage.persisted) {
+          const persisted = await navigator.storage.persisted();
+
+          persistentText = persisted
+            ? "브라우저가 영구 저장소를 허용한 상태입니다."
+            : "브라우저 정책에 따라 저장소가 정리될 가능성이 있습니다. 정기 백업을 권장합니다.";
+        }
+
+        showStatus(
+          "storageInfo",
+          "현재 POG 프로그램 사용량: 약 " +
+          usageMB + " MB<br>" +
+          "브라우저 허용 저장공간: 약 " +
+          quotaMB + " MB<br><br>" +
+          persistentText,
+          "info"
+        );
+
+        /*
+          브라우저에 가능한 경우 영구 저장공간을 요청합니다.
+          브라우저 정책상 허용되지 않을 수도 있으나 오류는 아닙니다.
+        */
+        if (navigator.storage.persist) {
+          navigator.storage.persist().catch(() => {});
+        }
+      } catch (error) {
+        showStatus(
+          "storageInfo",
+          "저장공간 정보를 확인하지 못했습니다: " + error.message,
+          "error"
+        );
+      }
+    }
+
+    /* =========================================================
+       12. 자동 체적 계산
+    ========================================================= */
+
+    function updateVolumePreview() {
+      const width = toNumber($("masterWidth").value);
+      const depth = toNumber($("masterDepth").value);
+      const height = toNumber($("masterHeight").value);
+
+      if (width > 0 && depth > 0 && height > 0) {
+        const volume = calculateVolumeLiter(width, depth, height);
+
+        /*
+          체적 입력란이 비어 있거나,
+          사용자가 직접 수정하지 않은 경우 자동 계산값을 표시합니다.
+        */
+        if (!$("masterVolume").value) {
+          $("masterVolume").value = volume.toFixed(3);
+        }
+      }
+    }
+
+    /* =========================================================
+       13. 이벤트 연결
+    ========================================================= */
+
+    function bindEvents() {
+      document.querySelectorAll(".tab-button").forEach((button) => {
+        button.addEventListener("click", () => {
+          activateTab(button.dataset.tab);
+        });
+      });
+
+      $("saveProductButton").addEventListener("click", saveProductFromForm);
+      $("clearProductFormButton").addEventListener("click", clearProductForm);
+
+      $("masterWidth").addEventListener("input", updateVolumePreview);
+      $("masterDepth").addEventListener("input", updateVolumePreview);
+      $("masterHeight").addEventListener("input", updateVolumePreview);
+
+      $("findImageProductButton").addEventListener("click", findImageProduct);
+      $("saveImageButton").addEventListener("click", saveProductImage);
+      $("deleteImageButton").addEventListener("click", deleteProductImage);
+
+      $("downloadCsvSampleButton").addEventListener("click", downloadCsvSample);
+      $("uploadCsvButton").addEventListener("click", uploadCsvMaster);
+      
+      // Corrected: Removed duplicate and linked to the new function
+      $("uploadImageFilesButton").addEventListener("click", uploadImageFiles);
+
+      $("masterSearch").addEventListener(
+        "input",
+        debounce(renderMasterTable, 250)
+      );
+
+      $("applyShelfButton").addEventListener("click", applyShelfSettings);
+      $("newPogButton").addEventListener("click", newPog);
+
+      $("findProductButton").addEventListener("click", findPogProduct);
+      $("applyRecommendedFacingButton").addEventListener(
+        "click",
+        applyRecommendedFacing
+      );
+      $("addProductToShelfButton").addEventListener(
+        "click",
+        addProductToShelf
+      );
+
+      $("savePogButton").addEventListener("click", saveCurrentPog);
+      $("loadProjectsButton").addEventListener("click", renderProjectList);
+
+      $("printButton").addEventListener("click", () => {
+        window.print();
+      });
+      
+      $("exportCsvButton").addEventListener("click", exportPogToCsv);
+
+      $("backupButton").addEventListener("click", backupAllData);
+      $("restoreButton").addEventListener("click", restoreAllData);
+      $("storageInfoButton").addEventListener("click", showStorageInfo);
+
+      $("pogSalesCode").addEventListener("keydown", (event) => {
+        if (event.key === "Enter") {
+          findPogProduct();
+        }
+      });
+
+      $("imageSalesCode").addEventListener("keydown", (event) => {
+        if (event.key === "Enter") {
+          findImageProduct();
+        }
+      });
+
+      $("masterSalesCode").addEventListener("keydown", async (event) => {
+        if (event.key !== "Enter") {
+          return;
+        }
+
+        const salesCode = $("masterSalesCode").value.trim();
+
+        if (isValidSalesCode(salesCode)) {
+          const product = await dbGet(STORE_PRODUCTS, salesCode);
+
+          if (product) {
+            loadProductToForm(salesCode);
+          }
+        }
+      });
+
+      /*
+        POG 제목 및 매장명은 입력할 때 화면 제목에도 즉시 반영합니다.
+      */
+      $("pogTitle").addEventListener("input", () => {
+        currentPog.title = $("pogTitle").value.trim() || "신규 POG 작업";
+        updatePogHeader();
+      });
+
+      $("storeName").addEventListener("input", () => {
+        currentPog.storeName = $("storeName").value.trim();
+        updatePogHeader();
+      });
+    }
+
+    /* =========================================================
+       14. 프로그램 시작
+    ========================================================= */
+
+    async function initializeApp() {
+      try {
+        await openDatabase();
+
+        bindEvents();
+        createShelfSelectOptions();
+
+        await renderMasterTable();
+        await renderProjectList();
+        await renderPog();
+
+        /*
+          가능하면 브라우저에 영구 저장소 사용을 요청합니다.
+          다만 브라우저 정책에 따라 자동 허용되지 않을 수 있으므로
+          백업 기능은 반드시 함께 사용해야 합니다.
+        */
+        if (navigator.storage && navigator.storage.persist) {
+          navigator.storage.persist().catch(() => {});
+        }
+
+        console.log("POG 프로그램 시작 완료 (v2.2)");
+      } catch (error) {
+        console.error(error);
+
+        alert(
+          "프로그램 저장소를 초기화하지 못했습니다.\n\n" +
+          "Chrome 또는 Edge 일반 창에서 다시 실행해 보세요.\n" +
+          "오류: " + error.message
+        );
+      }
+    }
+
+    initializeApp();
+  </script>
+</body>
+</html>
